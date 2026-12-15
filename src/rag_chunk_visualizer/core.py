@@ -25,11 +25,14 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> List[Chunk]:
     chunks = []
     position = 0
     chunk_index = 0
+    previous_end = 0
 
     while position < len(text):
         end = min(position + chunk_size, len(text))
         chunk_text_content = text[position:end]
-        overlap_chars = overlap if chunk_index > 0 else 0
+        overlap_chars = (
+            min(overlap, previous_end - position) if chunk_index > 0 else 0
+        )
 
         chunks.append(
             Chunk(
@@ -41,6 +44,10 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> List[Chunk]:
             )
         )
 
+        if end == len(text):
+            break
+
+        previous_end = end
         position += chunk_size - overlap
         chunk_index += 1
 

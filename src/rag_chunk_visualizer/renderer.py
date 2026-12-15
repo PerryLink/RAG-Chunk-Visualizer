@@ -56,7 +56,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </div>
             </div>
         </div>
-        <div class="content">{% for chunk in chunks %}<span class="chunk chunk-{{ chunk.index % 3 }}{% if chunk.overlap_chars > 0 %} overlap{% endif %}" data-index="{{ chunk.index }}" data-start="{{ chunk.start_pos }}" data-end="{{ chunk.end_pos }}" data-chars="{{ chunk.end_pos - chunk.start_pos }}" data-overlap="{{ chunk.overlap_chars }}">{{ chunk.text }}</span>{% endfor %}</div>
+        <div class="content">{% for chunk in chunks %}<span class="chunk chunk-{{ chunk.index % 3 }}" data-index="{{ chunk.index }}" data-start="{{ chunk.start_pos }}" data-end="{{ chunk.end_pos }}" data-chars="{{ chunk.end_pos - chunk.start_pos }}" data-overlap="{{ chunk.overlap_chars }}">{% if chunk.overlap_chars > 0 %}<span class="overlap">{{ chunk.text[:chunk.overlap_chars] }}</span>{{ chunk.text[chunk.overlap_chars:] }}{% else %}{{ chunk.text }}{% endif %}</span>{% endfor %}</div>
     </div>
     <div class="tooltip" id="tooltip"></div>
     <script>
@@ -96,7 +96,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
 def generate_html(chunks: List[Chunk], chunk_size: int, overlap: int, total_chars: int) -> str:
     """生成 HTML 可视化文件"""
-    template = Template(HTML_TEMPLATE)
+    template = Template(HTML_TEMPLATE, autoescape=True)
     return template.render(
         chunks=chunks,
         total_chunks=len(chunks),
